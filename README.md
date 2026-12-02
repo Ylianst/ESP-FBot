@@ -232,6 +232,7 @@ switch:
       id: ac_silent_switch
 
 # Number controls for charge/discharge thresholds
+# Discharge values are clamped to 0-50%; non-finite values are rejected with a warning.
 number:
   - platform: fbot
     fbot_id: my_fbot

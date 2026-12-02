@@ -2,6 +2,9 @@
 #include "esphome/core/log.h"
 #include "esphome/core/helpers.h"
 
+#include <cinttypes>
+#include <cmath>
+
 #ifdef USE_ESP32
 
 namespace esphome {
@@ -52,8 +55,8 @@ void Fbot::loop() {
 
 void Fbot::dump_config() {
   ESP_LOGCONFIG(TAG, "Fbot Battery:");
-  ESP_LOGCONFIG(TAG, "  Polling interval: %ums", this->polling_interval_);
-  ESP_LOGCONFIG(TAG, "  Settings polling interval: %ums", this->settings_polling_interval_);
+  ESP_LOGCONFIG(TAG, "  Polling interval: %" PRIu32 "ms", this->polling_interval_);
+  ESP_LOGCONFIG(TAG, "  Settings polling interval: %" PRIu32 "ms", this->settings_polling_interval_);
   LOG_SENSOR("  ", "Battery Percent", this->battery_percent_sensor_);
   LOG_SENSOR("  ", "Battery S1 Percent", this->battery_percent_s1_sensor_);
   LOG_SENSOR("  ", "Battery S2 Percent", this->battery_percent_s2_sensor_);
@@ -632,10 +635,15 @@ void Fbot::set_threshold_charge(float percent) {
 }
 
 void Fbot::set_threshold_discharge(float percent) {
+  if (!std::isfinite(percent)) {
+    ESP_LOGW(TAG, "Invalid discharge threshold: %f", percent);
+    return;
+  }
+  if (percent < 0.0f) { percent = 0.0f; }
+  if (percent > 50.0f) { percent = 50.0f; }
+
   // Convert percentage to permille (multiply by 10)
   uint16_t value = static_cast<uint16_t>(percent * 10);
-  if (value < 0) { value = 0; }  // Minimum 0
-  if (value > 500) { value = 500; }  // Maximum 500
   this->send_control_command(REG_THRESHOLD_DISCHARGE, value);
 }
 
