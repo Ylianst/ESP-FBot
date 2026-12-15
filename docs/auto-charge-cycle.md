@@ -5,12 +5,17 @@ This optional extra for [ESP-FBot](https://github.com/Ylianst/ESP-FBot) keeps a 
 It works by rewriting the device's own **Charge Max** (`threshold_charge`) setting. While charging, Charge Max is set to *Auto Max*. Once that level is reached, Charge Max is lowered to *Auto Min*, so the unit stops charging and the load runs from the battery. When the battery falls to Auto Min, the unit charges again.
 
 ```mermaid
-flowchart LR
-  A[Charge to Auto Max] --> B[Discharge to Auto Min]
-  B --> C[1 cycle counted]
-  C -->|fewer than N cycles| A
-  C -->|N cycles reached| D[Full charge to 100%]
-  D --> E[Counter reset] --> B
+flowchart TD
+  A["<b>1. Charging</b><br/>Charge Max = Auto Max"]
+  B["<b>2. Discharging</b><br/>Charge Max = Auto Min"]
+  C{"Cycles completed<br/>= N ?"}
+  D["<b>3. Full charge</b><br/>Charge Max = 100%"]
+
+  A -->|"battery reaches Auto Max"| B
+  B -->|"battery reaches Auto Min<br/>(cycle +1)"| C
+  C -->|"No, or N = 0"| A
+  C -->|"Yes"| D
+  D -->|"battery reaches 99%<br/>(cycle counter reset)"| B
 ```
 
 > [!NOTE]
